@@ -1,0 +1,13 @@
+# Large dataset
+pdfs/
+
+# Generated datasets
+batch_*.json
+train_data.json
+test_data.json
+validation_data.json
+corpus.txt
+
+# Python
+__pycache__/
+*.pyc

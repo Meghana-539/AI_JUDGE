@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexAI — Judicial Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Roboto+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.header-logo {
+  position: absolute;
+  top: 10px;
+  width: 140px;
+  height: auto;
+}
+.left-logo  { left: 20px; }
+.right-logo { right: 20px; top:20px; width:260px; }
+
+:root {
+  --black:  #1A1A1A;
+  --white:  #FFFFFF;
+  --grey:   #F4F4F4;
+  --grey2:  #E8E8E8;
+  --border: #222222;
+  --mid:    #555555;
+  --light:  #999999;
+  --green:  #0A5C2E;
+  --red:    #8B0000;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--grey);
+  color: var(--black);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+}
+
+.legal-frame {
+  width: 100%;
+  max-width: 1060px;
+  background: var(--white);
+  border: 2px solid var(--border);
+  box-shadow: 12px 12px 0 rgba(0,0,0,0.06);
+  position: relative;
+}
+
+/* ── HEADER ── */
+.lf-header {
+  text-align: center;
+  padding: 36px 48px 28px;
+  border-bottom: 3px double var(--border);
+  position: relative;
+}
+.lf-header::before, .lf-header::after { content: '✦'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--light); }
+.lf-header::before { left: 28px; }
+.lf-header::after  { right: 28px; }
+
+.header-emblem { margin-bottom: 10px; }
+.header-emblem svg { width: 56px; height: 56px; }
+.header-title  { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: var(--black); margin-bottom: 6px; }
+.header-sub    { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--light); }
+.header-rule   { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.header-rule::before, .header-rule::after { content: ''; flex: 1; height: 1px; background: var(--grey2); }
+.hr-text { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--light); white-space: nowrap; }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── PAGE 1 INTAKE ── */
+.intake-body { padding: 36px 48px 44px; }
+.intake-section-label { font-size: 9px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--light); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.intake-section-label::after { content: ''; flex: 1; height: 1px; background: var(--grey2); }
+
+.upload-zone { border: 2px dashed var(--border); padding: 56px 40px; text-align: center; background: var(--grey); cursor: pointer; transition: all 0.2s; position: relative; }
+.upload-zone:hover { background: #EDEDEE; }
+.upload-zone.drag-over { background: #E8EEF8; border-color: #1A4FA0; }
+#file-input { display: none; }
+.uz-scales { margin: 0 auto 18px; }
+.uz-h   { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--black); margin-bottom: 6px; }
+.uz-sub { font-size: 13px; color: var(--mid); margin-bottom: 18px; line-height: 1.5; }
+.uz-badge { display: inline-block; padding: 4px 14px; border: 1px solid var(--border); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--black); background: var(--white); }
+
+.file-bar { display: none; align-items: center; gap: 14px; padding: 14px 18px; background: var(--grey); border: 1px solid var(--border); margin-top: 14px; }
+.file-bar.show { display: flex; }
+.fb-ico  { width: 36px; height: 36px; background: var(--black); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.fb-info { flex: 1; }
+.fb-name { font-family: 'Roboto Mono', monospace; font-size: 13px; font-weight: 500; color: var(--black); }
+.fb-meta { font-size: 11px; color: var(--light); margin-top: 2px; }
+.fb-rm   { width: 26px; height: 26px; background: none; border: 1px solid var(--border); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; color: var(--mid); transition: all 0.15s; }
+.fb-rm:hover { background: var(--black); color: var(--white); }
+
+.submit-row { display: flex; align-items: center; justify-content: space-between; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--grey2); flex-wrap: wrap; gap: 14px; }
+.submit-note { font-size: 11px; color: var(--light); font-style: italic; max-width: 380px; line-height: 1.5; }
+.submit-btn  { padding: 14px 40px; background: var(--black); color: var(--white); border: none; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+.submit-btn:hover:not(:disabled) { background: #333; }
+.submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.model-strip { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid var(--grey2); margin-top: 28px; }
+.ms-item { padding: 18px 20px; border-right: 1px solid var(--grey2); display: flex; align-items: flex-start; gap: 12px; }
+.ms-item:last-child { border-right: none; }
+.ms-num   { font-family: 'Roboto Mono', monospace; font-size: 10px; color: var(--light); margin-top: 3px; flex-shrink: 0; }
+.ms-title { font-size: 13px; font-weight: 600; color: var(--black); margin-bottom: 4px; }
+.ms-desc  { font-size: 11px; color: var(--light); line-height: 1.4; }
+
+/* ── PAGE 2 PROCESSING ── */
+.proc-body { padding: 72px 48px; text-align: center; }
+.proc-emblem { margin-bottom: 24px; }
+.proc-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--black); margin-bottom: 8px; }
+.proc-sub   { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--light); margin-bottom: 40px; }
+.load-bar  { width: 100%; height: 2px; background: var(--grey2); position: relative; overflow: hidden; margin-bottom: 40px; }
+.load-fill { height: 100%; background: var(--black); width: 0; transition: width 0.5s ease; }
+.proc-steps { display: flex; flex-direction: column; gap: 8px; max-width: 480px; margin: 0 auto; text-align: left; }
+.proc-step  { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 1px solid var(--grey2); background: var(--grey); transition: all 0.3s; font-size: 13px; color: var(--light); }
+.proc-step.active { border-color: var(--black); background: var(--white); color: var(--black); }
+.proc-step.done   { border-color: var(--green); background: #F0F9F4; color: var(--green); }
+.step-num { font-family: 'Roboto Mono', monospace; font-size: 11px; font-weight: 500; width: 26px; height: 26px; border: 1px solid currentColor; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.proc-step.active .step-num { background: var(--black); color: var(--white); border-color: var(--black); animation: blink 0.8s ease-in-out infinite alternate; }
+.proc-step.done   .step-num { background: var(--green); color: var(--white); border-color: var(--green); }
+@keyframes blink { from{opacity:1} to{opacity:0.4} }
+.proc-status { font-family: 'Roboto Mono', monospace; font-size: 12px; color: var(--light); margin-top: 24px; letter-spacing: 0.06em; }
+
+/* ── PAGE 3 VERDICT ── */
+.verdict-body { padding: 0 0 44px; }
+.decree-head { padding: 28px 48px 22px; border-bottom: 1px solid var(--grey2); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: var(--grey); }
+.dh-ref   { font-family: 'Roboto Mono', monospace; font-size: 10px; color: var(--light); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px; }
+.dh-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--black); }
+.dh-meta  { font-size: 11px; color: var(--light); margin-top: 3px; }
+.dh-btns  { display: flex; gap: 10px; }
+.dh-btn   { padding: 9px 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border: 1px solid var(--border); transition: all 0.18s; background: none; }
+.dh-btn:hover { background: var(--black); color: var(--white); }
+.dh-btn-solid { background: var(--black); color: var(--white); }
+.dh-btn-solid:hover { background: #333; }
+
+/* Ruling banner */
+.decree-ruling { margin: 28px 48px 0; border: 1px solid var(--border); position: relative; }
+.ruling-banner { padding: 32px 36px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.rb-cv { background: #0C1F3F; }
+.rb-aq { background: #0A2A15; }
+.rb-stamp-lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 10px; opacity: 0.5; }
+.rb-cv .rb-stamp-lbl { color: #BDD0FF; }
+.rb-aq .rb-stamp-lbl { color: #8EEAAA; }
+.rb-verdict { font-family: 'Playfair Display', serif; font-size: clamp(22px,3vw,36px); font-weight: 700; color: #FFFFFF; line-height: 1.1; margin-bottom: 16px; }
+.rb-pill { display: inline-block; padding: 6px 16px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; }
+.rb-cv .rb-pill { background: rgba(255,255,255,0.1); color: #BDD0FF; border: 1px solid rgba(255,255,255,0.15); }
+.rb-aq .rb-pill { background: rgba(255,255,255,0.1); color: #8EEAAA; border: 1px solid rgba(255,255,255,0.15); }
+
+.conf-ring { flex-shrink: 0; }
+.cr-wrap  { position: relative; width: 96px; height: 96px; }
+.cr-svg   { width: 96px; height: 96px; transform: rotate(-90deg); }
+.cr-track { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 8; }
+.cr-fill  { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 264; stroke-dashoffset: 264; transition: stroke-dashoffset 1.5s cubic-bezier(0.34,1.56,0.64,1); }
+.rb-cv .cr-fill { stroke: #6BA8FF; }
+.rb-aq .cr-fill { stroke: #4EDF94; }
+.cr-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cr-pct { font-family: 'Roboto Mono', monospace; font-size: 20px; font-weight: 500; color: #fff; line-height: 1; }
+.cr-lbl { font-size: 8px; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; margin-top: 3px; text-transform: uppercase; }
+
+.ruling-strip { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid var(--border); background: var(--white); }
+.rs-col { padding: 14px 20px; border-right: 1px solid var(--grey2); }
+.rs-col:last-child { border-right: none; }
+.rs-lbl { font-size: 9px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--light); margin-bottom: 5px; }
+.rs-val { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--black); }
+
+/* Two col */
+.v-cols { display: grid; grid-template-columns: 1fr 300px; gap: 0; margin: 28px 48px 0; border: 1px solid var(--grey2); }
+.v-left { border-right: 1px solid var(--grey2); }
+.v-section { border-bottom: 1px solid var(--grey2); }
+.v-section:last-child { border-bottom: none; }
+.vs-head { padding: 12px 20px; background: var(--grey); border-bottom: 1px solid var(--grey2); font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mid); display: flex; align-items: center; gap: 8px; }
+.vs-body { padding: 20px; }
+
+/* Parties */
+.parties-g { display: grid; grid-template-columns: 1fr 36px 1fr; align-items: center; gap: 10px; }
+.p-tile    { padding: 16px; border: 1px solid var(--grey2); position: relative; transition: all 0.3s; }
+.p-tile.pw { border-color: var(--black); background: var(--grey); }
+.p-tile.pl { opacity: 0.6; }
+.pt-crown  { position: absolute; top: -10px; right: 8px; font-size: 14px; display: none; }
+.pw .pt-crown { display: block; }
+.pt-role { font-size: 8px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--light); margin-bottom: 5px; }
+.pw .pt-role { color: var(--black); }
+.pt-name  { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--black); line-height: 1.3; margin-bottom: 8px; }
+.pt-badge { display: inline-block; padding: 2px 8px; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid; }
+.b-w { border-color: var(--black); color: var(--black); background: var(--white); }
+.b-l { border-color: var(--red);   color: var(--red);   background: #FFF5F5; }
+.vs-circle { width: 36px; height: 36px; border: 1px solid var(--grey2); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--light); flex-shrink: 0; }
+
+/* Model table */
+.mt    { width: 100%; border-collapse: collapse; }
+.mt th { font-size: 8px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--light); padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--grey2); background: var(--grey); }
+.mt td { padding: 12px 14px; border-bottom: 1px solid var(--grey2); font-size: 12px; vertical-align: middle; }
+.mt tr:last-child td { border-bottom: none; }
+.mt-nm  { font-weight: 600; color: var(--black); font-size: 13px; }
+.mt-sub { font-size: 10px; color: var(--light); margin-top: 2px; }
+.mt-bar-bg { height: 3px; background: var(--grey2); width: 70px; }
+.mt-bar    { height: 100%; background: var(--black); width: 0; transition: width 1.2s ease; }
+.mt-pct    { font-family: 'Roboto Mono', monospace; font-size: 14px; font-weight: 500; color: var(--black); }
+.mpill     { padding: 2px 8px; font-size: 9px; font-weight: 700; text-transform: uppercase; border: 1px solid; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; letter-spacing: 0.04em; }
+.mp-p { border-color: #1A4FA0; color: #1A4FA0; background: #F0F4FF; }
+.mp-r { border-color: var(--green); color: var(--green); background: #F0F9F4; }
+
+/* Prob chart */
+.pc-item { margin-bottom: 14px; }
+.pc-top  { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.pc-nm   { font-size: 11px; font-weight: 600; color: var(--mid); }
+.pc-nums { font-family: 'Roboto Mono', monospace; font-size: 10px; color: var(--light); }
+.pc-track { height: 6px; background: var(--grey2); display: flex; }
+.pc-p { height: 100%; background: #1A4FA0; transition: width 1.1s ease; }
+.pc-r { height: 100%; background: var(--green); transition: width 1.1s ease; }
+.pc-leg { display: flex; gap: 16px; justify-content: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--grey2); }
+.leg-i  { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--mid); }
+.leg-dot { width: 8px; height: 8px; }
+
+/* Stats */
+.stats4  { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--grey2); }
+.s4      { padding: 16px; background: var(--white); text-align: center; }
+.s4-ico  { font-size: 16px; margin-bottom: 6px; }
+.s4-val  { font-family: 'Roboto Mono', monospace; font-size: 22px; font-weight: 500; color: var(--black); line-height: 1; }
+.s4-lbl  { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--light); margin-top: 4px; }
+
+/* Tags */
+.tg-sec { padding: 16px 20px; }
+.tg-grp { margin-bottom: 12px; }
+.tg-lbl { font-size: 8px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--light); margin-bottom: 7px; }
+.tags-w { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag    { padding: 3px 8px; font-size: 10px; font-weight: 600; border: 1px solid; animation: tgIn 0.2s ease both; }
+@keyframes tgIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+.tc { border-color: #8B6914; color: #8B6914; background: #FFFAEB; }
+.ts { border-color: #1A4FA0; color: #1A4FA0; background: #F0F4FF; }
+.te { border-color: var(--green); color: var(--green); background: #F0F9F4; }
+
+/* Reasoning */
+.reason-body  { padding: 20px; }
+.reason-quote { border-left: 6px solid var(--black); padding: 14px 20px; background: var(--grey); font-style: italic; font-size: 14px; line-height: 1.85; color: var(--mid); }
+
+/* ── SHAP XAI PANEL ─────────────────────────────────────────────────── */
+.xai-trigger-row {
+  padding: 16px 20px;
+  background: var(--grey);
+  border-top: 1px solid var(--grey2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.xai-trigger-note {
+  font-size: 11px;
+  color: var(--light);
+  font-style: italic;
+}
+.xai-btn {
+  padding: 9px 22px;
+  background: none;
+  border: 1px solid var(--border);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.xai-btn:hover:not(:disabled) { background: var(--black); color: var(--white); }
+.xai-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.xai-panel { border-top: 1px solid var(--grey2); }
+.xai-panel.hidden { display: none; }
+
+.xai-loading {
+  padding: 28px 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--light);
+  font-style: italic;
+  letter-spacing: 0.06em;
+}
+
+/* SHAP bar table */
+.shap-table { width: 100%; border-collapse: collapse; }
+.shap-table th {
+  font-size: 8px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--light); padding: 8px 14px; text-align: left;
+  border-bottom: 1px solid var(--grey2); background: var(--grey);
+}
+.shap-table td { padding: 10px 14px; border-bottom: 1px solid var(--grey2); font-size: 12px; vertical-align: middle; }
+.shap-table tr:last-child td { border-bottom: none; }
+.shap-feat-name { font-weight: 600; color: var(--black); font-size: 12px; }
+.shap-feat-val  { font-family: 'Roboto Mono', monospace; font-size: 11px; color: var(--light); }
+.shap-bar-wrap  { display: flex; align-items: center; gap: 8px; }
+.shap-bar-bg    { height: 6px; background: var(--grey2); width: 80px; flex-shrink: 0; }
+.shap-bar-fill  { height: 100%; width: 0; transition: width 0.8s ease; }
+.shap-bar-conv  { background: #8B0000; }
+.shap-bar-acq   { background: #0A5C2E; }
+.shap-val-num   { font-family: 'Roboto Mono', monospace; font-size: 11px; min-width: 54px; }
+.shap-dir       { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; padding: 2px 6px; border: 1px solid; }
+.shap-dir-cv    { border-color: #8B0000; color: #8B0000; background: #FFF5F5; }
+.shap-dir-aq    { border-color: #0A5C2E; color: #0A5C2E; background: #F0F9F4; }
+
+/* Word chips */
+.word-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.wchip      { padding: 3px 9px; font-size: 10px; font-weight: 600; border: 1px solid; font-family: 'Roboto Mono', monospace; }
+.wchip-cv   { border-color: #8B0000; color: #8B0000; background: #FFF5F5; }
+.wchip-aq   { border-color: #0A5C2E; color: #0A5C2E; background: #F0F9F4; }
+
+.shap-base-row {
+  padding: 10px 14px;
+  background: var(--grey);
+  border-bottom: 1px solid var(--grey2);
+  font-size: 11px;
+  color: var(--mid);
+  font-style: italic;
+}
+.shap-summary-row {
+  padding: 12px 14px;
+  border-top: 1px solid var(--grey2);
+  font-size: 12px;
+  color: var(--mid);
+  background: var(--grey);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* Stamp */
+.stamp-row  { padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--grey2); flex-wrap: wrap; gap: 16px; }
+.decree-stamp { display: inline-block; padding: 8px 20px; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; transform: rotate(-4deg); border: 3px solid; }
+.stamp-cv { border-color: var(--red);   color: var(--red); }
+.stamp-aq { border-color: var(--green); color: var(--green); }
+.disclaimer { font-size: 10px; color: var(--light); font-style: italic; line-height: 1.6; max-width: 560px; }
+
+/* Toast */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--black); color: var(--white); padding: 12px 22px; font-size: 12px; font-weight: 600; z-index: 9999; transition: transform 0.3s ease; max-width: 380px; text-align: center; letter-spacing: 0.04em; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media(max-width:800px){
+  .lf-header,.intake-body,.decree-head,.decree-ruling,.v-cols,.stamp-row { padding-left:24px; padding-right:24px; }
+  .v-cols { grid-template-columns:1fr; margin-left:24px; margin-right:24px; }
+  .v-left { border-right:none; }
+  .ruling-strip,.model-strip { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="legal-frame">
+
+  <!-- HEADER -->
+  <div class="lf-header">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Emblem_of_the_Supreme_Court_of_India.svg/960px-Emblem_of_the_Supreme_Court_of_India.svg.png" class="header-logo left-logo">
+    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/0/0e/Shanmugha_Arts%2C_Science%2C_Technology_%26_Research_Academy.svg/1280px-Shanmugha_Arts%2C_Science%2C_Technology_%26_Research_Academy.svg.png" class="header-logo right-logo">
+    <div class="header-emblem">
+      <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="28" r="27" stroke="#1A1A1A" stroke-width="1.5" fill="none"/>
+        <circle cx="28" cy="28" r="23" stroke="#1A1A1A" stroke-width="0.5" fill="none" stroke-dasharray="3 3"/>
+        <line x1="28" y1="10" x2="28" y2="46" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+        <line x1="14" y1="14" x2="42" y2="14" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+        <line x1="28" y1="14" x2="16" y2="28" stroke="#1A1A1A" stroke-width="1.5"/>
+        <line x1="28" y1="14" x2="40" y2="28" stroke="#1A1A1A" stroke-width="1.5"/>
+        <ellipse cx="16" cy="29.5" rx="7" ry="2.5" stroke="#1A1A1A" stroke-width="1.5" fill="none"/>
+        <ellipse cx="40" cy="31" rx="7" ry="2.5" stroke="#1A1A1A" stroke-width="1.5" fill="none"/>
+        <rect x="21" y="44" width="14" height="2.5" rx="1" fill="#1A1A1A"/>
+      </svg>
+    </div>
+    <div class="header-title">Judicial Intelligence System</div>
+    <div class="header-sub">Official Electronic Case Filing &amp; Analysis Platform</div>
+    <div class="header-rule">
+      <div class="hr-text">Decision Tree &nbsp;·&nbsp; Logistic Regression &nbsp;·&nbsp; MiniGPT LLM &nbsp;·&nbsp; SHAP Explainable AI</div>
+    </div>
+  </div>
+
+  <!-- PAGE 1: INTAKE -->
+  <div class="page active" id="page-intake">
+    <div class="intake-body">
+      <div class="intake-section-label">Case Document Upload</div>
+      <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+        <input type="file" id="file-input" accept=".pdf" onchange="handleFile(this.files[0])">
+        <div class="uz-scales">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <line x1="24" y1="5" x2="24" y2="42" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="11" y1="9" x2="37" y2="9" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="24" y1="9" x2="13" y2="22" stroke="#1A1A1A" stroke-width="1.8"/>
+            <line x1="24" y1="9" x2="35" y2="22" stroke="#1A1A1A" stroke-width="1.8"/>
+            <ellipse cx="13" cy="23.5" rx="7" ry="2.5" stroke="#1A1A1A" stroke-width="1.8" fill="none"/>
+            <ellipse cx="35" cy="25" rx="7" ry="2.5" stroke="#1A1A1A" stroke-width="1.8" fill="none"/>
+            <rect x="17" y="41" width="14" height="2.5" rx="1" fill="#1A1A1A"/>
+          </svg>
+        </div>
+        <div class="uz-h">Upload Official Court Document</div>
+        <div class="uz-sub">Drag &amp; drop your court judgment here or click to browse<br>Accepted format: PDF only</div>
+        <div class="uz-badge">PDF</div>
+      </div>
+      <div class="file-bar" id="file-bar">
+        <div class="fb-ico">📕</div>
+        <div class="fb-info">
+          <div class="fb-name" id="fb-name">—</div>
+          <div class="fb-meta" id="fb-meta">—</div>
+        </div>
+        <button class="fb-rm" onclick="removeFile()">✕</button>
+      </div>
+      <div class="submit-row">
+        <div class="submit-note">Verified by Ensemble Models + SHAP Explainable AI<br>Decision Tree · Logistic Regression · MiniGPT · All built from scratch.</div>
+        <button class="submit-btn" id="submit-btn" onclick="submitCase()">Execute Judicial Analysis</button>
+      </div>
+      <div class="model-strip">
+        <div class="ms-item"><div class="ms-num">01</div><div><div class="ms-title">Decision Tree</div><div class="ms-desc">19 legal features · Gini impurity · NumPy from scratch</div></div></div>
+        <div class="ms-item"><div class="ms-num">02</div><div><div class="ms-title">Logistic Regression</div><div class="ms-desc">TF-IDF text features · Gradient descent · 500-word vocab</div></div></div>
+        <div class="ms-item"><div class="ms-num">03</div><div><div class="ms-title">SHAP Explainability</div><div class="ms-desc">TreeSHAP + LinearSHAP · Why this verdict? · NumPy only</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: PROCESSING -->
+  <div class="page" id="page-processing">
+    <div class="proc-body">
+      <div class="proc-emblem">
+        <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+          <line x1="26" y1="5" x2="26" y2="46" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="12" y1="9" x2="40" y2="9" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="26" y1="9" x2="14" y2="24" stroke="#1A1A1A" stroke-width="2"/>
+          <line x1="26" y1="9" x2="38" y2="24" stroke="#1A1A1A" stroke-width="2"/>
+          <ellipse cx="14" cy="25.5" rx="8" ry="3" stroke="#1A1A1A" stroke-width="2" fill="#F4F4F4"/>
+          <ellipse cx="38" cy="27" rx="8" ry="3" stroke="#1A1A1A" stroke-width="2" fill="#F4F4F4"/>
+          <rect x="19" y="44" width="14" height="3" rx="1" fill="#1A1A1A"/>
+        </svg>
+      </div>
+      <div class="proc-title">The Court is Deliberating</div>
+      <div class="proc-sub">Running three independent AI models in sequence</div>
+      <div class="load-bar"><div class="load-fill" id="load-fill"></div></div>
+      <div class="proc-steps">
+        <div class="proc-step" id="ps-1"><div class="step-num">01</div>Extracting legal features &amp; entities</div>
+        <div class="proc-step" id="ps-2"><div class="step-num">02</div>Decision Tree — 19-feature structural analysis</div>
+        <div class="proc-step" id="ps-3"><div class="step-num">03</div>Logistic Regression — TF-IDF text analysis</div>
+        <div class="proc-step" id="ps-4"><div class="step-num">04</div>LLM — generating legal reasoning paragraph</div>
+        <div class="proc-step" id="ps-5"><div class="step-num">05</div>Ensemble — combining all model verdicts</div>
+      </div>
+      <div class="proc-status" id="proc-status">Initialising analysis...</div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: VERDICT -->
+  <div class="page" id="page-verdict">
+    <div class="verdict-body">
+
+      <div class="decree-head">
+        <div>
+          <div class="dh-ref" id="dh-ref">CASE REF: LEX-2025-001</div>
+          <div class="dh-title" id="dh-title">—</div>
+          <div class="dh-meta" id="dh-meta">—</div>
+        </div>
+        <div class="dh-btns">
+          <button class="dh-btn" onclick="showPage('page-intake')">← New Submission</button>
+          <button class="dh-btn dh-btn-solid" onclick="window.print()">Print Decree</button>
+        </div>
+      </div>
+
+      <div class="decree-ruling" style="margin:28px 48px 0">
+        <div class="ruling-banner rb-cv" id="ruling-banner">
+          <div>
+            <div class="rb-stamp-lbl">Judicial Determination — AI Analysis</div>
+            <div class="rb-verdict" id="rb-verdict">—</div>
+            <div class="rb-pill" id="rb-pill">—</div>
+          </div>
+          <div class="conf-ring">
+            <div class="cr-wrap">
+              <svg class="cr-svg" viewBox="0 0 96 96">
+                <circle class="cr-track" cx="48" cy="48" r="42"/>
+                <circle class="cr-fill" id="cr-fill" cx="48" cy="48" r="42"/>
+              </svg>
+              <div class="cr-inner">
+                <div class="cr-pct" id="cr-pct">0%</div>
+                <div class="cr-lbl">Confidence</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ruling-strip">
+          <div class="rs-col"><div class="rs-lbl">Petitioner / Appellant</div><div class="rs-val" id="rs-pet">—</div></div>
+          <div class="rs-col"><div class="rs-lbl">Respondent / Accused</div><div class="rs-val" id="rs-resp">—</div></div>
+          <div class="rs-col"><div class="rs-lbl">Prevailing Party</div><div class="rs-val" id="rs-win">—</div></div>
+        </div>
+      </div>
+
+      <div class="v-cols">
+        <div class="v-left">
+
+          <div class="v-section">
+            <div class="vs-head">§ I — Parties &amp; Determination of Winner</div>
+            <div class="vs-body">
+              <div class="parties-g">
+                <div class="p-tile" id="ptL">
+                  <div class="pt-crown">🏆</div>
+                  <div class="pt-role" id="ptL-role">Petitioner / Appellant</div>
+                  <div class="pt-name" id="ptL-name">—</div>
+                  <span class="pt-badge" id="ptL-badge">—</span>
+                </div>
+                <div class="vs-circle">VS</div>
+                <div class="p-tile" id="ptR">
+                  <div class="pt-crown">🏆</div>
+                  <div class="pt-role" id="ptR-role">Respondent / Accused</div>
+                  <div class="pt-name" id="ptR-name">—</div>
+                  <span class="pt-badge" id="ptR-badge">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v-section">
+            <div class="vs-head">§ II — Model Analysis &amp; Individual Verdicts</div>
+            <div class="vs-body" style="padding:0">
+              <table class="mt">
+                <thead><tr><th>Model</th><th>Confidence</th><th>Bar</th><th>Favours</th></tr></thead>
+                <tbody id="mt-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="v-section">
+            <div class="vs-head">§ III — Probability Distribution</div>
+            <div class="vs-body">
+              <div id="prob-chart"></div>
+              <div class="pc-leg">
+                <div class="leg-i"><div class="leg-dot" style="background:#1A4FA0"></div>Petitioner wins</div>
+                <div class="leg-i"><div class="leg-dot" style="background:#0A5C2E"></div>Respondent wins</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v-section">
+            <div class="vs-head">§ IV — Legal Grounds &amp; Reasoning</div>
+            <div class="reason-body">
+              <div class="reason-quote" id="reason-txt">—</div>
+            </div>
+          </div>
+
+          <!-- ── SHAP XAI SECTION ─────────────────────────────── -->
+          <div class="v-section">
+            <div class="vs-head">§ V — Explainable AI (SHAP Analysis)</div>
+
+            <div class="xai-trigger-row">
+              <div class="xai-trigger-note">Why did the AI reach this verdict? Click to run SHAP analysis.</div>
+              <button class="xai-btn" id="xai-btn" onclick="runSHAP()">Explain with SHAP</button>
+            </div>
+
+            <div class="xai-panel hidden" id="xai-panel">
+              <div class="xai-loading" id="xai-loading">Computing SHAP values...</div>
+
+              <!-- SHAP content rendered here -->
+              <div id="xai-content" style="display:none">
+
+                <div class="shap-base-row" id="xai-base-row">—</div>
+
+                <!-- Structured features table -->
+                <div class="vs-head" style="border-top:1px solid var(--grey2)">Structured Features — TreeSHAP (Decision Tree)</div>
+                <div style="padding:0">
+                  <table class="shap-table">
+                    <thead>
+                      <tr>
+                        <th>Feature</th>
+                        <th>Value</th>
+                        <th style="min-width:160px">SHAP contribution</th>
+                        <th>Direction</th>
+                      </tr>
+                    </thead>
+                    <tbody id="xai-feat-body"></tbody>
+                  </table>
+                </div>
+
+                <!-- Word evidence -->
+                <div class="vs-head" style="border-top:1px solid var(--grey2)">Word Evidence — LinearSHAP (Logistic Regression)</div>
+                <div style="padding:14px 20px" id="xai-words-body">—</div>
+
+                <div class="shap-summary-row" id="xai-summary">—</div>
+              </div>
+            </div>
+          </div>
+          <!-- ── END SHAP ─────────────────────────────────────── -->
+
+        </div>
+
+        <!-- Right sidebar -->
+        <div class="v-right">
+          <div class="v-section">
+            <div class="vs-head">Case Statistics</div>
+            <div class="stats4">
+              <div class="s4"><div class="s4-ico">📄</div><div class="s4-val" id="sw">—</div><div class="s4-lbl">Words</div></div>
+              <div class="s4"><div class="s4-ico">⚖️</div><div class="s4-val" id="sc2">—</div><div class="s4-lbl">Charges</div></div>
+              <div class="s4"><div class="s4-ico">📖</div><div class="s4-val" id="ss">—</div><div class="s4-lbl">Sections</div></div>
+              <div class="s4"><div class="s4-ico">🔬</div><div class="s4-val" id="se">—</div><div class="s4-lbl">Evidence</div></div>
+            </div>
+          </div>
+          <div class="v-section">
+            <div class="vs-head">Extracted Entities</div>
+            <div class="tg-sec" id="tags-sec">
+              <div style="color:var(--light);font-size:12px;font-style:italic">No entities detected</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stamp-row">
+        <div class="disclaimer">
+          This decree is generated by an AI system for educational and research purposes only.
+          It does not constitute legal advice and must not be used as a substitute for qualified legal counsel.
+          LexAI · Decision Tree · Logistic Regression · MiniGPT · SHAP XAI · All models built from scratch.
+        </div>
+        <div class="decree-stamp" id="decree-stamp">PENDING</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:5000';
+let caseRef = 0, rawFile = null, _lastExtractedText = '';
+
+// ── Feature helpers (for offline simulation) ─────────────────────────────
+const CKW = {'murder':10,'rape':10,'terrorism':10,'attempt to murder':9,'kidnapping':8,'dacoity':8,'drug trafficking':8,'robbery':7,'corruption':7,'extortion':7,'money laundering':7,'fraud':6,'bribery':6,'embezzlement':6,'assault':5,'cheating':5,'forgery':5,'theft':4,'defamation':3};
+const EKW = ['forensic','witness','testimony','cctv','dna','fingerprint','confession','documentary','exhibit','affidavit','fir','postmortem','report','certificate'];
+
+function xFeat(text){
+  const tl=text.toLowerCase();
+  const charges=Object.keys(CKW).filter(c=>tl.includes(c));
+  const sections=[...new Set((tl.match(/section\s+\d+[a-z]?/g)||[]))];
+  const evidence=EKW.filter(e=>tl.includes(e));
+  const scores=charges.map(c=>CKW[c]);
+  return{charges,sections,evidence,words:tl.split(/\s+/).filter(Boolean).length,
+    hasConv:/\b(convicted|guilty|sentenced|upheld)\b/.test(tl),
+    hasAcq:/\b(acquitted|not guilty|innocent|discharged)\b/.test(tl),
+    hasDNA:tl.includes('dna')||tl.includes('forensic'),
+    hasWit:tl.includes('witness')||tl.includes('testimony'),
+    maxSev:scores.length?Math.max(...scores):0};
+}
+
+function xParties(text){
+  let pet=null,resp=null,m;
+  m=text.match(/([A-Z][A-Z0-9\s\.\,\(\)]{2,55}?)\s*\.{2,}\s*(?:APPELLANT|PETITIONER)/);
+  if(m)pet=m[1].trim();
+  m=text.match(/([A-Z][A-Z0-9\s\.\,\(\)]{2,55}?)\s*\.{2,}\s*RESPONDENT/);
+  if(m)resp=m[1].trim();
+  if(!pet||!resp){m=text.match(/([A-Z][A-Za-z0-9\s\.]{2,50})\s+(?:VERSUS|VS\.?|V\.)\s+([A-Z][A-Za-z0-9\s\.]{2,50})/);if(m){if(!pet)pet=m[1].trim();if(!resp)resp=m[2].trim();}}
+  if(!pet||!resp){m=text.match(/([A-Z][a-zA-Z\s\.]{2,40})\s+vs\.?\s+([A-Z][a-zA-Z\s\.]{2,40})/);if(m){if(!pet)pet=m[1].trim();if(!resp)resp=m[2].trim();}}
+  if(!pet){m=text.match(/([A-Z][A-Za-z\s\.]{3,45})\s*\(Petitioner/);if(m)pet=m[1].trim();}
+  if(!resp){m=text.match(/([A-Z][A-Za-z\s\.]{3,45})\s*\(Respondent/);if(m)resp=m[1].trim();}
+  if(!pet){m=text.match(/(State\s+of\s+[A-Za-z]+)/i);if(m)pet=m[1].trim();}
+  if(!pet){m=text.match(/(Union\s+of\s+India)/i);if(m)pet=m[1].trim();}
+  const clean=n=>{if(!n)return null;n=n.replace(/\s+/g,' ').trim().replace(/\s*(through|by|rep\.|represented|&|and\s+ors|\.{2,}).*$/i,'').trim().replace(/[,\.\-]+$/,'').trim();if(n===n.toUpperCase())n=n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());return n.length>2?n.slice(0,60):null;};
+  return[clean(pet)||'Petitioner / Appellant',clean(resp)||'Respondent / Accused'];
+}
+
+function simulate(text){
+  const f=xFeat(text);const[pet,resp]=xParties(text);const tl=text.toLowerCase();
+  let dtP=f.hasConv?(f.hasDNA?0.97:f.hasWit?0.88:0.75):f.hasAcq?0.18:(f.maxSev>=8?0.62:0.50);
+  const pos={conviction:1.29,confirmed:0.94,convicted:0.67,upheld:0.63,ipc:0.61,sentenced:0.55,guilty:0.72};
+  const neg={bail:-0.33,acquitted:-0.65,failed:-0.44,innocent:-0.55,doubt:-0.28};
+  let sc=0;Object.entries(pos).forEach(([w,v])=>{if(tl.includes(w))sc+=v;});Object.entries(neg).forEach(([w,v])=>{if(tl.includes(w))sc+=v;});
+  const lrP=1/(1+Math.exp(-sc*0.7));const ensP=0.4*dtP+0.6*lrP;const label=ensP>=0.5?1:0;
+  const reasoning=label===1
+    ?`The court ruled in favour of the Petitioner. The prosecution established the charges beyond reasonable doubt.${f.hasDNA?' Forensic DNA evidence conclusively matched the Respondent.':''}${f.hasWit?' Eyewitness testimony was consistent and credible.':''}${f.sections.length?' Charges under '+f.sections.slice(0,2).join(', ').toUpperCase()+' were duly proved.':''} The conviction of the Respondent is upheld and the appeal is dismissed.`
+    :`The court ruled in favour of the Respondent. The prosecution failed to establish charges beyond reasonable doubt.${!f.hasWit?' No reliable eyewitness testimony was adduced.':' The testimony contained material contradictions.'} The Respondent is entitled to benefit of doubt. The order of acquittal is confirmed.`;
+  return{label,petitioner:pet,respondent:resp,dt:{label:dtP>=0.5?1:0,prob:[+(1-dtP).toFixed(3),+dtP.toFixed(3)]},lr:{label:lrP>=0.5?1:0,prob:[+(1-lrP).toFixed(3),+lrP.toFixed(3)]},ens:{label,prob:[+(1-ensP).toFixed(3),+ensP.toFixed(3)]},reasoning,features:f};
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────────
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+function handleFile(f){if(!f)return;if(!f.name.toLowerCase().endsWith('.pdf')){showToast('Only PDF files are accepted');return;}rawFile=f;document.getElementById('fb-name').textContent=f.name;document.getElementById('fb-meta').textContent=(f.size/1024).toFixed(1)+' KB · PDF Document';document.getElementById('file-bar').classList.add('show');}
+function removeFile(){rawFile=null;document.getElementById('file-bar').classList.remove('show');document.getElementById('file-input').value='';}
+
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f)handleFile(f);});
+
+function animateRing(pct,cls){
+  const rb=document.getElementById('ruling-banner');rb.className='ruling-banner '+cls;
+  document.getElementById('cr-fill').style.strokeDashoffset=264-(pct/100)*264;
+  let cur=0,step=pct/60;
+  const t=setInterval(()=>{cur=Math.min(cur+step,pct);document.getElementById('cr-pct').textContent=Math.round(cur)+'%';if(cur>=pct)clearInterval(t);},16);
+}
+
+// ── Render verdict ────────────────────────────────────────────────────────
+function renderVerdict(r){
+  const guilty=r.label===1;
+  const petLabel='Petitioner'; const respLabel='Respondent';
+  const winner=guilty?petLabel:respLabel;
+  caseRef++;
+
+  document.getElementById('dh-ref').textContent=`CASE REF: LEX-${new Date().getFullYear()}-${String(caseRef).padStart(3,'0')}`;
+  document.getElementById('dh-title').textContent=`Petitioner  v.  Respondent`;
+  document.getElementById('dh-meta').textContent=`Analysed ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · Three-Model AI Ensemble`;
+
+  document.getElementById('rb-verdict').textContent=guilty?'Petition Upheld — Respondent Convicted':'Petition Dismissed — Respondent Acquitted';
+  document.getElementById('rb-pill').textContent=`🏆 ${winner} prevails`;
+  animateRing(Math.round(r.ens.prob[r.label]*100),guilty?'rb-cv':'rb-aq');
+  document.getElementById('rs-pet').textContent=petLabel;
+  document.getElementById('rs-resp').textContent=respLabel;
+  document.getElementById('rs-win').textContent=winner;
+
+  const ptL=document.getElementById('ptL'),ptR=document.getElementById('ptR');
+  document.getElementById('ptL-name').textContent=petLabel;
+  document.getElementById('ptR-name').textContent=respLabel;
+  if(guilty){
+    ptL.className='p-tile pw';ptR.className='p-tile pl';
+    document.getElementById('ptL-badge').textContent='PREVAILS';document.getElementById('ptL-badge').className='pt-badge b-w';
+    document.getElementById('ptR-badge').textContent='DISMISSED';document.getElementById('ptR-badge').className='pt-badge b-l';
+  }else{
+    ptL.className='p-tile pl';ptR.className='p-tile pw';
+    document.getElementById('ptL-badge').textContent='DISMISSED';document.getElementById('ptL-badge').className='pt-badge b-l';
+    document.getElementById('ptR-badge').textContent='PREVAILS';document.getElementById('ptR-badge').className='pt-badge b-w';
+  }
+
+  const models=[{name:'Decision Tree',desc:'19 legal features · NumPy · Gini impurity',data:r.dt},{name:'Logistic Regression',desc:'TF-IDF · Gradient descent · 500 vocab',data:r.lr},{name:'Ensemble (Final)',desc:'DT 40% + LR 60% weighted average',data:r.ens}];
+  const tb=document.getElementById('mt-body');tb.innerHTML='';
+  models.forEach(({name,desc,data},i)=>{
+    const favours=data.label===1?petLabel:respLabel;
+    const c=Math.round(data.prob[data.label]*100);
+    const cls=data.label===1?'mp-p':'mp-r';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="mt-nm">${name}</div><div class="mt-sub">${desc}</div></td><td><div class="mt-pct">${c}%</div></td><td><div class="mt-bar-bg"><div class="mt-bar" data-w="${c}"></div></div></td><td><span class="mpill ${cls}">${favours}</span></td>`;
+    tb.appendChild(tr);
+    setTimeout(()=>{tr.querySelector('.mt-bar').style.width=c+'%';},100+i*80);
+  });
+
+  const pc=document.getElementById('prob-chart');pc.innerHTML='';
+  [{name:'Decision Tree',data:r.dt},{name:'Logistic Regression',data:r.lr},{name:'Ensemble',data:r.ens}].forEach(({name,data})=>{
+    const pP=Math.round(data.prob[1]*100),rP=Math.round(data.prob[0]*100);
+    const d=document.createElement('div');d.className='pc-item';
+    d.innerHTML=`<div class="pc-top"><span class="pc-nm">${name}</span><span class="pc-nums">Petitioner ${pP}% · Respondent ${rP}%</span></div><div class="pc-track"><div class="pc-p" data-w="${pP}"></div><div class="pc-r" data-w="${rP}"></div></div>`;
+    pc.appendChild(d);
+    setTimeout(()=>{d.querySelector('.pc-p').style.width=pP+'%';d.querySelector('.pc-r').style.width=rP+'%';},150);
+  });
+
+  const f=r.features;
+  document.getElementById('sw').textContent=f.words;
+  document.getElementById('sc2').textContent=f.charges.length;
+  document.getElementById('ss').textContent=f.sections.length;
+  document.getElementById('se').textContent=f.evidence.length;
+
+  const ts=document.getElementById('tags-sec');let html='';
+  if(f.charges.length){html+='<div class="tg-grp"><div class="tg-lbl">Charges</div><div class="tags-w">';f.charges.forEach((c,i)=>{html+=`<span class="tag tc" style="animation-delay:${i*0.05}s">${c}</span>`;});html+='</div></div>';}
+  if(f.sections.length){html+='<div class="tg-grp"><div class="tg-lbl">Sections Cited</div><div class="tags-w">';f.sections.slice(0,6).forEach((s,i)=>{html+=`<span class="tag ts" style="animation-delay:${i*0.05}s">${s.toUpperCase()}</span>`;});html+='</div></div>';}
+  if(f.evidence.length){html+='<div class="tg-grp"><div class="tg-lbl">Evidence Types</div><div class="tags-w">';f.evidence.forEach((e,i)=>{html+=`<span class="tag te" style="animation-delay:${i*0.05}s">${e}</span>`;});html+='</div></div>';}
+  ts.innerHTML=html||'<div style="color:var(--light);font-size:12px;font-style:italic">No specific entities detected</div>';
+
+  document.getElementById('reason-txt').textContent=r.reasoning;
+
+  const stamp=document.getElementById('decree-stamp');
+  stamp.textContent=guilty?'CONVICTED':'ACQUITTED';
+  stamp.className='decree-stamp '+(guilty?'stamp-cv':'stamp-aq');
+
+  // Reset SHAP panel for new case
+  document.getElementById('xai-panel').classList.add('hidden');
+  document.getElementById('xai-content').style.display='none';
+  document.getElementById('xai-loading').style.display='block';
+  document.getElementById('xai-btn').disabled=false;
+}
+
+// ── SHAP panel renderer ───────────────────────────────────────────────────
+function renderSHAP(data){
+  document.getElementById('xai-loading').style.display='none';
+  document.getElementById('xai-content').style.display='block';
+
+  // Base value row
+  document.getElementById('xai-base-row').textContent=
+    `Base rate: ${data.base_value}% average P(convicted) in training data — each SHAP value shifts this up or down to reach ${data.confidence}%`;
+
+  // Feature table
+  const tb=document.getElementById('xai-feat-body');
+  tb.innerHTML='';
+  data.top_features.forEach((f,i)=>{
+    const isConv = f.direction==='CONVICT';
+    const pct    = Math.min(Math.abs(f.shap)*500, 100);
+    const sign   = f.shap>0?'+':'';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><div class="shap-feat-name">${f.name}</div></td>
+      <td><div class="shap-feat-val">${f.value}</div></td>
+      <td>
+        <div class="shap-bar-wrap">
+          <div class="shap-bar-bg">
+            <div class="shap-bar-fill ${isConv?'shap-bar-conv':'shap-bar-acq'}" data-w="${pct}" style="width:0"></div>
+          </div>
+          <span class="shap-val-num" style="color:${isConv?'#8B0000':'#0A5C2E'}">${sign}${f.shap.toFixed(4)}</span>
+        </div>
+      </td>
+      <td><span class="shap-dir ${isConv?'shap-dir-cv':'shap-dir-aq'}">${isConv?'▲ CONVICT':'▼ ACQUIT'}</span></td>`;
+    tb.appendChild(tr);
+    setTimeout(()=>{ tr.querySelector('.shap-bar-fill').style.width=pct+'%'; }, 80+i*60);
+  });
+
+  // Word chips
+  const wc=document.getElementById('xai-words-body');
+  let whtml='';
+  if(data.top_words.convict.length){
+    whtml+=`<div style="margin-bottom:10px"><div class="tg-lbl" style="color:#8B0000;margin-bottom:6px">▲ Words pushing toward CONVICTED</div><div class="word-chips">`;
+    data.top_words.convict.forEach(w=>{whtml+=`<span class="wchip wchip-cv">${w.word} (${w.shap>0?'+':''}${w.shap.toFixed(4)})</span>`;});
+    whtml+='</div></div>';
+  }
+  if(data.top_words.acquit.length){
+    whtml+=`<div><div class="tg-lbl" style="color:#0A5C2E;margin-bottom:6px">▼ Words pushing toward ACQUITTED</div><div class="word-chips">`;
+    data.top_words.acquit.forEach(w=>{whtml+=`<span class="wchip wchip-aq">${w.word} (${w.shap.toFixed(4)})</span>`;});
+    whtml+='</div></div>';
+  }
+  if(!whtml) whtml='<div style="color:var(--light);font-size:12px;font-style:italic">No significant word contributions detected for this case.</div>';
+  wc.innerHTML=whtml;
+
+  // Summary
+  document.getElementById('xai-summary').textContent=data.summary;
+}
+
+// ── Run SHAP from button ──────────────────────────────────────────────────
+async function runSHAP(){
+  const btn=document.getElementById('xai-btn');
+  const panel=document.getElementById('xai-panel');
+  btn.disabled=true;
+  btn.textContent='Computing...';
+  panel.classList.remove('hidden');
+  document.getElementById('xai-loading').style.display='block';
+  document.getElementById('xai-content').style.display='none';
+
+  try{
+    if(!_lastExtractedText){
+      showToast('No case text available — please submit a PDF first');
+      btn.disabled=false; btn.textContent='Explain with SHAP'; return;
+    }
+    const res=await fetch(`${API}/explain`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:_lastExtractedText})
+    });
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||'Server error');
+    renderSHAP(data);
+    btn.textContent='Refresh SHAP';
+    btn.disabled=false;
+  }catch(err){
+    document.getElementById('xai-loading').textContent=`SHAP error: ${err.message}. Is python app_backend.py running?`;
+    btn.textContent='Explain with SHAP';
+    btn.disabled=false;
+    showToast('SHAP requires backend. Run: python app_backend.py');
+  }
+}
+
+// ── fromAPI adapter ────────────────────────────────────────────────────────
+function fromAPI(data){
+  return{label:data.label,petitioner:data.petitioner||'Petitioner / Appellant',respondent:data.respondent||'Respondent / Accused',
+    dt:{label:data.dt.label,prob:[data.dt.proba[0]/100,data.dt.proba[1]/100]},
+    lr:{label:data.lr.label,prob:[data.lr.proba[0]/100,data.lr.proba[1]/100]},
+    ens:{label:data.label,prob:[data.ens.proba[0]/100,data.ens.proba[1]/100]},
+    reasoning:data.reasoning,
+    features:{words:data.stats.words,charges:data.stats.charges,sections:data.stats.sections.map(s=>s.toLowerCase()),evidence:data.stats.evidence}};
+}
+
+// ── Submit ─────────────────────────────────────────────────────────────────
+async function submitCase(){
+  if(!rawFile){showToast('Please upload a PDF court document first');return;}
+  document.getElementById('submit-btn').disabled=true;
+  showPage('page-processing');
+  _lastExtractedText='';
+
+  const steps=[1,2,3,4,5],delays=[0,500,1000,1500,2000];
+  const msgs=['Parsing document...','Running Decision Tree...','Evaluating probabilities...','Generating legal reasoning...','Combining model verdicts...'];
+  const fill=document.getElementById('load-fill');
+  steps.forEach((s,i)=>{
+    setTimeout(()=>{
+      if(i>0){const p=document.getElementById(`ps-${s-1}`);p.classList.remove('active');p.classList.add('done');}
+      document.getElementById(`ps-${s}`).classList.add('active');
+      document.getElementById('proc-status').textContent=msgs[i];
+      fill.style.width=((i+1)/5*100)+'%';
+    },delays[i]);
+  });
+
+  try{
+    const fd=new FormData();fd.append('file',rawFile);
+    const res=await fetch(`${API}/predict-pdf`,{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Server error');
+
+    // Store extracted text for SHAP (re-extract from PDF via text endpoint)
+    // We'll store petitioner+respondent hint — SHAP will use /explain with the same file
+    _lastExtractedText = data._text || '';  // backend can optionally echo text
+
+    // If backend didn't echo text, try re-reading the file as text for SHAP
+    if(!_lastExtractedText){
+      try{
+        const fd2=new FormData();fd2.append('file',rawFile);
+        // We'll pass raw file text via FileReader as fallback
+        _lastExtractedText = await new Promise(res=>{
+          const r=new FileReader();r.onload=e=>res(e.target.result||'');r.onerror=()=>res('');r.readAsText(rawFile);
+        });
+      }catch(e){_lastExtractedText='';}
+    }
+
+    setTimeout(()=>{renderVerdict(fromAPI(data));showPage('page-verdict');document.getElementById('submit-btn').disabled=false;},2900);
+  }catch(err){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const txt=e.target.result||'';
+      _lastExtractedText=txt;
+      const r=simulate(txt);
+      setTimeout(()=>{renderVerdict(r);showPage('page-verdict');document.getElementById('submit-btn').disabled=false;showToast('Backend offline — simulated results. Run: python app_backend.py');},2900);
+    };
+    reader.onerror=()=>{const r=simulate(rawFile.name);setTimeout(()=>{renderVerdict(r);showPage('page-verdict');document.getElementById('submit-btn').disabled=false;},2900);};
+    reader.readAsText(rawFile);
+  }
+}
+</script>
+</body>
+</html>
