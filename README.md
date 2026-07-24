@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" alt="AI Judge Banner" width="100%">
+</p>
+
 # ⚖️ AI Judge
 
 An AI-powered Legal Judgment Prediction System that leverages Machine Learning and Natural Language Processing (NLP) to analyze legal case information and predict judicial outcomes. The project demonstrates the application of AI in the legal domain by combining text preprocessing, tokenization, model training, and explainable AI techniques.
