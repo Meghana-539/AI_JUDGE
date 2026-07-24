@@ -4,6 +4,13 @@
 
 # ⚖️ AI Judge
 
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![NLP](https://img.shields.io/badge/NLP-Natural%20Language%20Processing-6A1B9A?style=for-the-badge)
+![Machine Learning](https://img.shields.io/badge/Machine%20Learning-AI-0A66C2?style=for-the-badge)
+![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)
+
 An AI-powered Legal Judgment Prediction System that leverages Machine Learning and Natural Language Processing (NLP) to analyze legal case information and predict judicial outcomes. The project demonstrates the application of AI in the legal domain by combining text preprocessing, tokenization, model training, and explainable AI techniques.
 
 ---
