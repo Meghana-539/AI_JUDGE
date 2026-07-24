@@ -170,12 +170,6 @@ Explainability
 
 ---
 
-## 📷 Screenshots
-
-> Screenshots will be added soon.
-
----
-
 ## 🔮 Future Improvements
 
 - Transformer-based Legal Language Models
