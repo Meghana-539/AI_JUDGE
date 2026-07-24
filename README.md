@@ -35,6 +35,30 @@ AI Judge is designed to automate legal judgment prediction using machine learnin
 
 ---
 
+## 📸 Application Screenshots
+
+### Upload Court Judgment
+
+![Upload Page](assets/upload-page.png)
+
+---
+
+### AI Analysis Pipeline
+
+![Processing](assets/processing.png)
+
+---
+
+### Final Judicial Report
+
+![Report](assets/final-report.png)
+
+---
+
+### Explainable AI (SHAP)
+
+![SHAP](assets/shap-analysis.png)
+
 ## 🛠 Tech Stack
 
 | Category         | Technologies     |
