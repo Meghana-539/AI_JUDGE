@@ -166,7 +166,7 @@ SASTRA Deemed University
 
 GitHub: https://github.com/Meghana-539
 
-LinkedIn: _(Add your LinkedIn profile URL here)_
+LinkedIn:http://linkedin.com/in/pujari-meghana-8a49b7300
 
 ---
 
